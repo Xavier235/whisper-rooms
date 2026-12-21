@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Privacy and house rules — Whisper Rooms</title>
-<meta name="description" content="Plain words on what Whisper Rooms stores, who can see codenames, how long rooms last, and that people who join later see earlier messages.">
+<meta name="description" content="Plain words on what Whisper Rooms stores, how long rooms last, and that people who join later see earlier messages.">
 <meta name="theme-color" content="#12101f">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='10' width='56' height='38' rx='14' fill='%23ffb224'/%3E%3Cpath d='M18 48l-2 10 14-10z' fill='%23ffb224'/%3E%3Ccircle cx='22' cy='29' r='4' fill='%2312101f'/%3E%3Ccircle cx='32' cy='29' r='4' fill='%2312101f'/%3E%3Ccircle cx='42' cy='29' r='4' fill='%2312101f'/%3E%3C/svg%3E">
 <style>
@@ -42,29 +42,28 @@ code{background:rgba(0,0,0,.35);border-radius:8px;padding:1px 6px;color:var(--tx
 <li><b>Your codename</b> for that room.</li>
 <li><b>A private random token for your browser</b> — this is saved in your own browser so you keep the same codename when you return to the same room on the same phone/browser. The server also keeps a copy of that token so your messages stay attached to your codename. Other chatters cannot see this token.</li>
 <li><b>Your messages</b>, with the time sent and your codename on them. Anyone who joins this room later with the room code can see these earlier messages right away, for as long as the room is alive.</li>
-<li><b>Join time and last-seen time</b> for your codename, and <b>how many messages each codename sent</b> (including codenames that sent nothing). The site owner/admin uses this in a private owner panel, explained below.</li>
+<li><b>Join time and last-seen time</b> for your codename, and <b>how many messages each codename sent</b> (including codenames that sent nothing). This is kept while the room is alive so the room can work.</li>
 </ul>
 <p>If you type personal details into a chat yourself (for example a real name or phone number), that text is stored as a message until the room ends. <b>Do not type personal details if you want to stay hidden.</b></p>
 
-<h2>Who can see what</h2>
+<h2>What people in the room see</h2>
 <ul>
 <li><b>Other people in the room</b> see your codename, your messages (including earlier messages from before they joined, while the room is alive), a short “joined” line with your codename when you first enter, and roughly how many people are here now. They do not see your token, your per-person message count, or whether a named codename has sent nothing.</li>
-<li><b>The site owner/admin (Debola, only)</b> can open a private owner panel and see, per room: each codename, when it joined and was last seen, how many messages it sent, the messages it sent, and who joined but sent nothing. This is for safety.</li>
-<li>The owner panel <b>does not</b> show real names, email addresses, phone numbers or photos, because the site never collects them. It also does not track your IP address or device fingerprint for this panel.</li>
+<li>The site <b>does not</b> collect or show real names, email addresses, phone numbers or photos.</li>
 </ul>
 
 <h2>Important honesty</h2>
-<p>Your codename is hidden from the other chatters. It is <b>not</b> hidden from the site owner/admin, who can link each message to its codename as described above. So this is not “100% anonymous to everyone”, and nobody should promise that.</p>
+<p>Other people in the room see your codename and your messages, not a real name. Keep personal details out of your messages if you want to stay hidden.</p>
 <p><b>Clear screen</b> only clears the chat messages on your own screen. It does not delete anything from the room: other people still see the messages, people who join the room later still see them too, and they come back on your screen if you rejoin. Use Undo straight after clearing if you cleared by mistake.</p>
 <p>Keeping your codename only works in the same browser on the same phone/computer. A different phone or browser cannot prove it is you, so it gets a new codename. Clearing your browser data also forgets your saved name for a room.</p>
 
 <h2>How long things are kept</h2>
-<p>Rooms end <b>24 hours</b> after they are created. After that, the room code no longer works and the room’s codenames, tokens, join/last-seen times and messages are deleted. Deletion happens when the site’s cleanup runs after expiry (room creation, joining, opening a room, or the owner panel all trigger it), so expired rooms cannot be entered or read even before that cleanup moment.</p>
+<p>Rooms end <b>24 hours</b> after they are created. After that, the room code no longer works and the room’s codenames, tokens, join/last-seen times and messages are deleted. Deletion happens when the site’s cleanup runs after expiry (room creation, joining, or opening a room all trigger it), so expired rooms cannot be entered or read even before that cleanup moment.</p>
 <p>There is no in-site button to delete a single chat message or to delete one codename early. If you share something you should not have in a chat message, it stays until the room ends (within 24 hours).</p>
 
 <h2>Cookies, analytics and the hosting services</h2>
 <p>This site’s own code <b>sets no cookies</b> and uses <b>no analytics or ad tracking</b>. It does save the private room token and your codename in your browser’s local storage — that is storage on your device, not a cookie.</p>
-<p>The pages are hosted by GitHub Pages and the database is hosted by Supabase (both free services). Like any website host, they process requests to run the service and may keep their normal server logs under their own privacy policies. This site’s owner panel does not use those logs to identify chatters.</p>
+<p>The pages are hosted by GitHub Pages and the database is hosted by Supabase (both free services). Like any website host, they process requests to run the service and may keep their normal server logs under their own privacy policies.</p>
 
 <h2>House rules</h2>
 <ul>
