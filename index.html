@@ -70,6 +70,7 @@ input[type=text]::placeholder, textarea::placeholder{color:#8f89b5}
 .notice b{color:var(--accent)}
 .err{display:none; background:rgba(255,90,90,.13); border:1px solid rgba(255,138,138,.4); color:#ffd7d7; border-radius:14px; padding:11px 13px; font-size:14px; margin-top:12px}
 .err.show{display:block; animation:shake .45s var(--ease)}
+.shake-once{animation:shake .45s var(--ease) both}
 @keyframes shake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(3px)}30%,50%,70%{transform:translateX(-5px)}40%,60%{transform:translateX(5px)}}
 footer.foot{margin-top:auto; padding-top:18px; text-align:center; color:#8f89b5; font-size:12.5px; line-height:1.5}
 [hidden]{display:none !important}
@@ -195,16 +196,16 @@ footer.foot{margin-top:auto; padding-top:18px; text-align:center; color:#8f89b5;
     <div class="mini-bubble">nice</div>
   </div>
 
-  <main class="card pop-in">
+  <main class="card pop-in" id="joinCard">
     <button class="btn btn-accent" id="createBtn" type="button">Create a room for me</button>
     <div class="or">or join one</div>
     <form id="joinForm">
       <label class="flabel" for="roomInput">Room code</label>
-      <input type="text" id="roomInput" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="e.g. K7P2-9QM4-TZ3D" maxlength="60" required>
+      <input type="text" id="roomInput" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Type the code someone sent you" maxlength="60" required>
       <div style="height:10px"></div>
       <button class="btn btn-ghost" type="submit" id="joinBtn">Join room</button>
     </form>
-    <div class="err" id="homeErr" role="alert"></div>
+    <div class="err" id="homeErr" role="alert" tabindex="-1"></div>
     <div class="notice" id="linkNotice" hidden></div>
   </main>
 
@@ -490,6 +491,12 @@ function joinByCode(code){
     if(res && res.error){ throw new Error(res.error); }
     enterChat(code, res);
     return res;
+  }).catch(function(e){
+    /* one plain generic refusal for every wrong code: no hint about format, length or existence */
+    if(/room not found|expired|full|too many|busy|not in this room|bad session/i.test(e.message || "")){
+      throw new Error("That code is wrong. Check the code you were sent and try again.");
+    }
+    throw e;
   });
 }
 
@@ -511,9 +518,20 @@ $("createBtn").addEventListener("click", function(){
 
 $("joinForm").addEventListener("submit", function(ev){
   ev.preventDefault(); hideErr($("homeErr"));
+  if($("joinBtn").disabled) return;
   var code = $("roomInput").value;
   var btn = $("joinBtn"); btn.disabled = true; btn.textContent = "Joining…";
-  joinByCode(code).catch(function(e){ showErr($("homeErr"), e.message); })
+  joinByCode(code).catch(function(e){
+    showErr($("homeErr"), e.message);
+    if(/That code is wrong/.test(e.message || "")){
+      var card = $("joinCard");
+      if(card){ card.classList.remove("shake-once"); void card.offsetWidth; card.classList.add("shake-once"); }
+    }
+    var reduced = false;
+    try{ reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(err2){}
+    if(reduced){ $("homeErr").focus(); }
+    else { var inp = $("roomInput"); inp.focus(); inp.select(); }
+  })
   .finally(function(){ btn.disabled = false; btn.textContent = "Join room"; });
 });
 
