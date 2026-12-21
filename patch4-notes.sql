@@ -98,7 +98,7 @@ language plpgsql security definer set search_path = public, extensions as $$
 declare h text; fails int;
 begin
   perform public.c_cleanup();
-  delete from public.c_attempts where at  now() - interval '2 minutes';
+  delete from public.c_attempts where at < now() - interval '2 minutes';
   select count(*) into fails from public.c_attempts where not ok and at > now() - interval '60 seconds';
   if fails >= 5 then raise exception 'Too many tries. Wait a minute and try again.'; end if;
   select pw_hash into h from public.c_admin where id = 1;
