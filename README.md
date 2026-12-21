@@ -1,6 +1,6 @@
 # Whisper Rooms
 
-Anonymous chat by room code. No account, no real name shown.
+Anonymous chat by room code. No account, no real name shown. Messages stay visible in the room for its 24-hour life, so someone who joins later with the code sees earlier messages right away.
 One person creates a room and shares the link/code. Each visitor gets a random codename and a private per-room token saved only in their own browser, so returning later on the same browser/phone brings back the same codename. A different browser/device gets a new codename.
 
 Rooms expire after 24 hours (messages/people are removed). Messages are limited to 1000 characters and rate-limited on the server. The database tables are locked: visitors can only use the guarded functions (create/join/history/send/admin check), never read the tables directly with the public key.

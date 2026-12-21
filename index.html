@@ -121,7 +121,7 @@ footer.foot{margin-top:auto; padding-top:18px; text-align:center; color:#8f89b5;
 }
 .toast.show{opacity:1; transform:translate(-50%,0)}
 
-/* tabs, join moment, clear flow, notes */
+/* join moment, clear flow */
 .tabs{gap:8px}
 .tab-btn{appearance:none;border:1px solid var(--line);background:rgba(0,0,0,.28);color:var(--muted);font:inherit;font-weight:700;font-size:14px;border-radius:999px;padding:10px 18px;min-height:44px;cursor:pointer;transition:transform .28s var(--spring),background .2s,color .2s;touch-action:manipulation}
 .tab-btn:active{transform:scale(.94)}
@@ -150,30 +150,7 @@ footer.foot{margin-top:auto; padding-top:18px; text-align:center; color:#8f89b5;
 .btn-row .btn{flex:1;width:auto}
 .danger-btn{background:linear-gradient(180deg,#ff7a7a,#e83e4d);color:#fff}
 .danger-text{color:#ffb3b3;border-color:rgba(255,120,120,.45)}
-.notes-view{flex:1;width:100%;max-width:640px;margin:0 auto;display:flex;flex-direction:column;min-height:0}
-.notes-top{padding:14px 14px 4px}
-.notes-title{margin:0;font-size:17px;font-weight:800;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.notes-sub{margin:8px 0 0;color:var(--muted);font-size:13.5px;line-height:1.5}
-.notes-sub b{color:var(--txt)}
-.notes-list{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:12px 14px;display:flex;flex-direction:column;gap:10px;min-height:120px}
-.note-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:13px 14px;box-shadow:0 8px 20px rgba(0,0,0,.22);animation:joinpop .45s var(--spring) both}
-.note-card.mine{border-color:rgba(255,178,36,.5)}
-.note-head{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
-.note-head b{font-size:14px}
-.note-when{color:var(--muted);font-size:12px}
-.note-body{margin:7px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5;font-size:15px}
-.note-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}
-.note-actions .btn{width:auto}
-.note-confirm{margin-top:11px;border-top:1px dashed var(--line);padding-top:10px}
-.note-confirm p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.5}
-.note-editor textarea{margin-top:9px}
-.note-out{animation:msgout .35s var(--ease) both}
-.note-composer{border-top:1px solid var(--line);background:rgba(18,16,31,.88);backdrop-filter:blur(12px);padding:12px 14px calc(12px + var(--safe-b))}
-.note-composer .flabel{color:var(--txt);font-size:14px}
-.note-composer textarea{resize:vertical;max-height:160px;line-height:1.45}
-.note-composer-row{display:flex;align-items:center;gap:10px;margin-top:9px}
 .count-inline{color:#8f89b5;font-size:12px;flex:1}
-.note-composer .btn-ghost{margin-top:9px;width:100%}
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important}
   .blob,.logo,.mini-bubble,.dot-live,.sk{animation:none !important}
@@ -215,7 +192,7 @@ footer.foot{margin-top:auto; padding-top:18px; text-align:center; color:#8f89b5;
       <li>Create a room, send the link or code to the other person.</li>
       <li>Everyone gets a random codename. No real names, photos or accounts.</li>
       <li>Your codename is saved in this browser for this room. Leave and come back later on this same phone/browser and you get the same name back. A different phone/browser gets a new name.</li>
-      <li>Leave a note in the Notes tab — people who join later can read it there. Only you can edit or delete your own note.</li>
+      <li>Messages stay in the room while it is alive. Someone who joins later with the room code can see the earlier messages right away.</li>
       <li>Rooms end after 24 hours.</li>
     </ul>
     <p style="margin:10px 0 0"><a href="privacy.html" style="color:var(--accent); font-weight:700; display:inline-block; padding:8px 2px">Read the privacy page</a></p>
@@ -242,9 +219,7 @@ footer.foot{margin-top:auto; padding-top:18px; text-align:center; color:#8f89b5;
       <span class="chip" id="endsChip">ends in …</span>
       <button class="btn btn-ghost btn-small" id="shareBtn" type="button">Share</button>
     </div>
-    <div class="roomline tabs" role="tablist" aria-label="Chat or notes">
-      <button class="tab-btn active" id="chatTabBtn" type="button" role="tab" aria-selected="true">Chat</button>
-      <button class="tab-btn" id="notesTabBtn" type="button" role="tab" aria-selected="false">Notes<span class="badge" id="notesBadge" hidden>0</span></button>
+    <div class="roomline">
       <span style="flex:1"></span>
       <button class="btn btn-ghost btn-small danger-btn-ghost" id="clearBtn" type="button">Clear screen</button>
     </div>
@@ -253,23 +228,6 @@ footer.foot{margin-top:auto; padding-top:18px; text-align:center; color:#8f89b5;
   <div class="msgs" id="msgs" role="log" aria-label="Messages">
     <div class="sk" id="sk1"></div><div class="sk me" id="sk2"></div><div class="sk" id="sk3"></div>
   </div>
-
-  <section class="notes-view" id="notesView" hidden aria-label="Room notes">
-    <div class="notes-top">
-      <p class="notes-title">Room notes <span class="chip">Room <b id="notesRoomChip">…</b></span></p>
-      <p class="notes-sub">You are <b id="notesMyName">…</b>. Anyone with this room code can read these notes. Leave one and it stays here for people who join later. Only you can edit or delete your own note.</p>
-    </div>
-    <div class="notes-list" id="notesList" role="log" aria-label="Notes left in this room"></div>
-    <form class="note-composer" id="noteForm">
-      <label class="flabel" for="noteInput">Leave a note</label>
-      <textarea id="noteInput" rows="2" maxlength="1000" placeholder="Leave a note for the room…" autocomplete="off"></textarea>
-      <div class="note-composer-row">
-        <span class="count-inline"><span id="noteCount">0</span>/1000</span>
-        <button class="btn btn-accent btn-small" id="noteSubmitBtn" type="submit">Leave note</button>
-      </div>
-      <button class="btn btn-ghost btn-small" id="backToChatBtn" type="button">Back to chat</button>
-    </form>
-  </section>
 
   <div class="composer" id="chatComposer">
     <form class="composer-in" id="sendForm">
@@ -286,8 +244,8 @@ footer.foot{margin-top:auto; padding-top:18px; text-align:center; color:#8f89b5;
 <div class="confirm-backdrop" id="clearBackdrop" hidden>
   <div class="confirm-card" role="dialog" aria-modal="true" aria-labelledby="clearTitle">
     <h2 id="clearTitle">Clear this screen?</h2>
-    <p>This clears only the chat messages on <b>your</b> screen. Notes stay.</p>
-    <p>Other people still see these messages, and they come back if you rejoin this room on this browser.</p>
+    <p>This clears only the chat messages on <b>your</b> screen. Nothing is deleted from the room.</p>
+    <p>Other people still see these messages, and people who join this room later still see them too. They come back here if you rejoin this room on this browser.</p>
     <div class="btn-row">
       <button class="btn btn-ghost" id="clearCancelBtn" type="button">Cancel</button>
       <button class="btn danger-btn" id="clearConfirmBtn" type="button">Clear my screen</button>
@@ -361,7 +319,7 @@ function toast(text){
 function showErr(el, text){ el.textContent = text; el.classList.add("show"); }
 function hideErr(el){ el.classList.remove("show"); el.textContent = ""; }
 
-var state = { code:null, session:null, personId:null, codename:null, lastId:0, poll:null, busy:false, seenSys:false, knownPeople:{}, peopleReady:false, view:"chat", editingId:null, clearedNodes:null, clearedEl:null };
+var state = { code:null, session:null, personId:null, codename:null, lastId:0, poll:null, busy:false, seenSys:false, knownPeople:{}, peopleReady:false, clearedNodes:null, clearedEl:null };
 
 function renderMessage(m, animate){
   var mine = (m.person_id === state.personId);
@@ -438,7 +396,6 @@ function startPoll(){
   state.poll = setInterval(function(){
     if(document.hidden) return;
     pollOnce();
-    if(state.view === "notes" && !state.editingId){ loadNotes(true); }
   }, 2500);
 }
 function stopPoll(){ if(state.poll){ clearInterval(state.poll); state.poll = null; } }
@@ -454,9 +411,6 @@ function enterChat(code, res){
   $("myNameChip").textContent = res.codename;
   $("roomChip").textContent = fmtCode(code);
   $("endsChip").textContent = endsText(res.expires_at);
-  var nrc = $("notesRoomChip"); if(nrc){ nrc.textContent = fmtCode(code); }
-  var nnm = $("notesMyName"); if(nnm){ nnm.textContent = res.codename; }
-  showView("chat", true);
   var shell = $("chatView"); shell.classList.remove("enter"); void shell.offsetWidth; shell.classList.add("enter");
   var box = $("msgs");
   box.innerHTML = "";
@@ -479,8 +433,7 @@ function leaveChat(){
   document.title = "Whisper Rooms — anonymous chat by room code";
   $("chatView").hidden = true; $("homeView").hidden = false;
   $("msgInput").value = ""; updateCount();
-  state.view = "chat"; state.editingId = null; closeClearDialog();
-  var ni = $("noteInput"); if(ni){ ni.value = ""; } var nc = $("noteCount"); if(nc){ nc.textContent = "0"; }
+  closeClearDialog();
 }
 
 function joinByCode(code){
@@ -584,7 +537,7 @@ function sendCurrent(){
   .finally(function(){ btn.disabled = false; });
 }
 document.addEventListener("visibilitychange", function(){
-  if(!document.hidden && state.code){ pollOnce(); if(state.view === "notes" && !state.editingId){ loadNotes(true); } }
+  if(!document.hidden && state.code){ pollOnce(); }
 });
 window.addEventListener("hashchange", function(){
   var m = location.hash.match(/^#r=(.+)$/);
@@ -592,143 +545,7 @@ window.addEventListener("hashchange", function(){
 });
 
 
-/* ---- views: chat <-> notes ---- */
-function showView(name, silent){
-  state.view = name;
-  var chat = (name === "chat");
-  var ct = $("chatTabBtn"), nt = $("notesTabBtn");
-  if(ct){ ct.classList.toggle("active", chat); ct.setAttribute("aria-selected", chat ? "true" : "false"); }
-  if(nt){ nt.classList.toggle("active", !chat); nt.setAttribute("aria-selected", chat ? "false" : "true"); }
-  var m = $("msgs"); if(m){ m.hidden = !chat; }
-  var comp = $("chatComposer"); if(comp){ comp.hidden = !chat; }
-  var nv = $("notesView"); if(nv){ nv.hidden = chat; }
-  if(!chat){ loadNotes(false); }
-  else if(!silent){ var mi = $("msgInput"); if(mi){ mi.focus(); } }
-}
-
-/* ---- notes ---- */
-function loadNotes(quiet){
-  if(!state.code || state.editingId) return Promise.resolve(null);
-  if(!quiet){
-    var l = $("notesList");
-    if(l && !l.children.length){
-      l.innerHTML = "";
-      var s = document.createElement("div"); s.className = "sys"; s.textContent = "Loading notes\u2026";
-      l.appendChild(s);
-    }
-  }
-  return rpc("list_notes", { p_room:state.code, p_session:state.session, p_person:state.personId })
-    .then(function(res){
-      if(res && res.error){ throw new Error(res.error); }
-      renderNotes((res && res.notes) || []);
-      return res;
-    })
-    .catch(function(e){ if(!quiet){ toast(e.message); } return null; });
-}
-function renderNotes(list){
-  var box = $("notesList"); if(!box) return;
-  box.innerHTML = "";
-  var badge = $("notesBadge");
-  if(badge){
-    if(list.length){ badge.hidden = false; badge.textContent = list.length; }
-    else { badge.hidden = true; badge.textContent = "0"; }
-  }
-  if(!list.length){
-    var e2 = document.createElement("div"); e2.className = "sys";
-    e2.textContent = "No notes yet. Leave the first note \u2014 people who join later can read it here.";
-    box.appendChild(e2);
-    return;
-  }
-  list.forEach(function(n){ box.appendChild(renderNote(n)); });
-  box.scrollTop = box.scrollHeight;
-}
-function renderNote(n){
-  var mine = !!(n.mine || (n.person_id && n.person_id === state.personId));
-  var card = document.createElement("article");
-  card.className = "note-card" + (mine ? " mine" : "");
-  card.dataset.id = n.id;
-  var head = document.createElement("div"); head.className = "note-head";
-  var b = document.createElement("b"); b.textContent = n.codename; head.appendChild(b);
-  var t = document.createElement("span"); t.className = "note-when";
-  var edited = false;
-  try{ edited = n.updated_at && n.created_at && (new Date(n.updated_at).getTime() > new Date(n.created_at).getTime() + 1000); }catch(err){}
-  t.textContent = fmtTime(n.created_at) + (edited ? " \u00b7 edited " + fmtTime(n.updated_at) : "");
-  head.appendChild(t);
-  card.appendChild(head);
-  var body = document.createElement("p"); body.className = "note-body"; body.textContent = n.body; card.appendChild(body);
-  if(mine){
-    var acts = document.createElement("div"); acts.className = "note-actions";
-    var editBtn = document.createElement("button"); editBtn.type = "button"; editBtn.className = "btn btn-ghost btn-small"; editBtn.textContent = "Edit";
-    editBtn.addEventListener("click", function(){ startEditNote(card, n); });
-    var delBtn = document.createElement("button"); delBtn.type = "button"; delBtn.className = "btn btn-ghost btn-small danger-text"; delBtn.textContent = "Delete";
-    delBtn.addEventListener("click", function(){ confirmDeleteNote(card, n); });
-    acts.appendChild(editBtn); acts.appendChild(delBtn);
-    card.appendChild(acts);
-  }
-  return card;
-}
-function startEditNote(card, n){
-  state.editingId = n.id;
-  var old = card.querySelector(".note-actions"); if(old){ old.remove(); }
-  var body = card.querySelector(".note-body");
-  var wrap = document.createElement("div"); wrap.className = "note-editor";
-  var ta = document.createElement("textarea"); ta.rows = 3; ta.maxLength = 1000;
-  ta.setAttribute("aria-label", "Edit your note"); ta.value = n.body;
-  var row = document.createElement("div"); row.className = "note-actions";
-  var save = document.createElement("button"); save.type = "button"; save.className = "btn btn-accent btn-small"; save.textContent = "Save note";
-  var cancel = document.createElement("button"); cancel.type = "button"; cancel.className = "btn btn-ghost btn-small"; cancel.textContent = "Cancel";
-  row.appendChild(save); row.appendChild(cancel);
-  wrap.appendChild(ta); wrap.appendChild(row);
-  if(body){ card.replaceChild(wrap, body); }
-  ta.focus();
-  try{ ta.setSelectionRange(ta.value.length, ta.value.length); }catch(err){}
-  cancel.addEventListener("click", function(){ state.editingId = null; loadNotes(false); });
-  save.addEventListener("click", function(){
-    var txt = ta.value.trim();
-    if(!txt){ toast("Write something first"); return; }
-    save.disabled = true; save.textContent = "Saving\u2026";
-    rpc("edit_note", { p_room:state.code, p_session:state.session, p_person:state.personId, p_note:n.id, p_body:txt })
-      .then(function(){ state.editingId = null; loadNotes(false); toast("Note updated"); })
-      .catch(function(e){ toast(e.message); save.disabled = false; save.textContent = "Save note"; });
-  });
-}
-function confirmDeleteNote(card, n){
-  var acts = card.querySelector(".note-actions"); if(acts){ acts.remove(); }
-  var box2 = document.createElement("div"); box2.className = "note-confirm";
-  var p = document.createElement("p"); p.textContent = "Delete this note? Everyone in the room will no longer see it here.";
-  var row = document.createElement("div"); row.className = "note-actions";
-  var yes = document.createElement("button"); yes.type = "button"; yes.className = "btn danger-btn btn-small"; yes.textContent = "Delete note";
-  var no = document.createElement("button"); no.type = "button"; no.className = "btn btn-ghost btn-small"; no.textContent = "Keep it";
-  row.appendChild(yes); row.appendChild(no); box2.appendChild(p); box2.appendChild(row);
-  card.appendChild(box2);
-  no.focus();
-  no.addEventListener("click", function(){ loadNotes(false); });
-  yes.addEventListener("click", function(){
-    yes.disabled = true; yes.textContent = "Deleting\u2026";
-    rpc("delete_note", { p_room:state.code, p_session:state.session, p_person:state.personId, p_note:n.id })
-      .then(function(){ card.classList.add("note-out"); toast("Note deleted"); setTimeout(function(){ loadNotes(false); }, 360); })
-      .catch(function(e){ toast(e.message); yes.disabled = false; yes.textContent = "Delete note"; });
-  });
-}
-var noteInputEl = $("noteInput");
-function updateNoteCount(){ var el = $("noteCount"); if(el && noteInputEl){ el.textContent = noteInputEl.value.length; } }
-if(noteInputEl){ noteInputEl.addEventListener("input", updateNoteCount); }
-$("noteForm").addEventListener("submit", function(ev){
-  ev.preventDefault();
-  var text = noteInputEl.value.trim();
-  if(!text){ toast("Write a note first"); return; }
-  if(!state.code) return;
-  var btn = $("noteSubmitBtn"); btn.disabled = true; btn.textContent = "Leaving\u2026";
-  rpc("leave_note", { p_room:state.code, p_session:state.session, p_person:state.personId, p_body:text })
-    .then(function(){ noteInputEl.value = ""; updateNoteCount(); loadNotes(false); toast("Note left as " + state.codename); noteInputEl.focus(); })
-    .catch(function(e){ toast(e.message); })
-    .finally(function(){ btn.disabled = false; btn.textContent = "Leave note"; });
-});
-$("chatTabBtn").addEventListener("click", function(){ showView("chat"); });
-$("notesTabBtn").addEventListener("click", function(){ showView("notes"); });
-$("backToChatBtn").addEventListener("click", function(){ showView("chat"); });
-
-/* ---- clear my screen (local only; notes untouched) ---- */
+/* ---- clear my screen (local only) ---- */
 function dismissCleared(){
   if(state.clearedEl){ state.clearedEl.remove(); state.clearedEl = null; }
   state.clearedNodes = null;
@@ -753,7 +570,7 @@ function confirmClear(){
     nodes.forEach(function(el){ if(el.parentNode === box){ box.removeChild(el); } });
     var hint = $("emptyHint"); if(hint){ hint.remove(); }
     var line = document.createElement("div"); line.className = "sys cleared-line";
-    line.appendChild(document.createTextNode("Cleared on your screen only \u2014 notes stay, and other people still see the messages. "));
+    line.appendChild(document.createTextNode("Cleared on your screen only \u2014 other people still see the messages, and people who join later still see them too. "));
     var undo = document.createElement("button"); undo.type = "button"; undo.className = "undo-btn"; undo.textContent = "Undo";
     undo.addEventListener("click", function(){ restoreCleared(); });
     line.appendChild(undo);
