@@ -146,7 +146,7 @@ footer.foot{margin-top:auto; padding-top:18px; text-align:center; color:#8f89b5;
     <div class="or">or join one</div>
     <form id="joinForm">
       <label class="flabel" for="roomInput">Room code</label>
-      <input type="text" id="roomInput" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="e.g. harbor-comet-630771" maxlength="60" required>
+      <input type="text" id="roomInput" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="e.g. K7P2-9QM4-TZ3D" maxlength="60" required>
       <div style="height:10px"></div>
       <button class="btn btn-ghost" type="submit" id="joinBtn">Join room</button>
     </form>
@@ -162,10 +162,11 @@ footer.foot{margin-top:auto; padding-top:18px; text-align:center; color:#8f89b5;
       <li>Your codename is saved in this browser for this room. Leave and come back later on this same phone/browser and you get the same name back. A different phone/browser gets a new name.</li>
       <li>Rooms end after 24 hours.</li>
     </ul>
+    <p style="margin:10px 0 0"><a href="privacy.html" style="color:var(--accent); font-weight:700; display:inline-block; padding:8px 2px">Read the privacy page</a></p>
     <div class="notice" style="margin-top:12px">Your random name stays hidden from <b>other people here</b>. The site owner/admin can see which random name sent each message, for safety. Do not type your real name, phone number or secrets if you want to stay hidden.</div>
   </section>
 
-  <footer class="foot">Messages go to the people in your room only.<br>Anyone with the room link can join — share it carefully.</footer>
+  <footer class="foot">Messages go to the people in your room only.<br>Anyone with the room link can join — share it carefully.<br><a href="privacy.html" style="color:var(--accent); font-weight:700; display:inline-block; padding:10px 14px; min-height:44px">Privacy &amp; house rules</a></footer>
 </div>
 
 <!-- CHAT -->
@@ -259,6 +260,8 @@ function endsText(exp){
   var h = Math.floor(ms/3600000), m = Math.floor((ms%3600000)/60000);
   return h > 0 ? ("ends in " + h + "h " + m + "m") : ("ends in " + m + "m");
 }
+function canonCode(v){ return ("" + v).replace(/[^A-Za-z0-9]/g, "").toUpperCase(); }
+function fmtCode(c){ return canonCode(c).replace(/(.{4})(?=.)/g, "$1-"); }
 var toastTimer = null;
 function toast(text){
   var el = $("toast"); el.textContent = text; el.classList.add("show");
@@ -322,7 +325,7 @@ function enterChat(code, res){
   if(location.hash !== "#r=" + code){ history.replaceState(null, "", "#r=" + code); }
   $("homeView").hidden = true; $("chatView").hidden = false;
   $("myNameChip").textContent = res.codename;
-  $("roomChip").textContent = code;
+  $("roomChip").textContent = fmtCode(code);
   $("endsChip").textContent = endsText(res.expires_at);
   var box = $("msgs");
   box.innerHTML = "";
@@ -348,7 +351,7 @@ function leaveChat(){
 }
 
 function joinByCode(code){
-  code = ("" + code).trim().toLowerCase();
+  code = canonCode(code);
   if(!code) return Promise.reject(new Error("Type a room code first."));
   var session = getRoomSession(code);
   return rpc("join_room", { p_room:code, p_session:session }).then(function(res){
@@ -434,14 +437,14 @@ document.addEventListener("visibilitychange", function(){
 });
 window.addEventListener("hashchange", function(){
   var m = location.hash.match(/^#r=(.+)$/);
-  if(m && state.code !== decodeURIComponent(m[1])){ joinByCode(decodeURIComponent(m[1])).catch(function(){ /* home will show on manual join */ }); }
+  if(m && state.code !== canonCode(decodeURIComponent(m[1]))){ joinByCode(decodeURIComponent(m[1])).catch(function(){ /* home will show on manual join */ }); }
 });
 
 /* retained name: if this browser already has a name for the linked room, rejoin returns that exact codename */
 (function boot(){
   var m = location.hash.match(/^#r=(.+)$/);
   if(m){
-    var code = decodeURIComponent(m[1]).trim().toLowerCase();
+    var code = canonCode(decodeURIComponent(m[1]));
     var saved = loadRoom(code);
     if(saved && saved.codename){
       var n = $("linkNotice"); n.hidden = false;
