@@ -42,24 +42,26 @@ code{background:rgba(0,0,0,.35);border-radius:8px;padding:1px 6px;color:var(--tx
 <li><b>Your codename</b> for that room.</li>
 <li><b>A private random token for your browser</b> — this is saved in your own browser so you keep the same codename when you return to the same room on the same phone/browser. The server also keeps a copy of that token so your messages stay attached to your codename. Other chatters cannot see this token.</li>
 <li><b>Your messages</b>, with the time sent and your codename on them.</li>
+<li><b>Your notes</b> — notes you leave in the Notes tab, with your codename and the time. Anyone with the room code can read them in that room until the room ends. You can edit or delete your own note from the Notes tab in the same browser; nobody else in the room can edit or delete it. A deleted note is removed straight away.</li>
 <li><b>Join time and last-seen time</b> for your codename, and <b>how many messages each codename sent</b> (including codenames that sent nothing). The site owner/admin uses this in a private owner panel, explained below.</li>
 </ul>
 <p>If you type personal details into a chat yourself (for example a real name or phone number), that text is stored as a message until the room ends. <b>Do not type personal details if you want to stay hidden.</b></p>
 
 <h2>Who can see what</h2>
 <ul>
-<li><b>Other people in the room</b> see your codename, your messages, and roughly how many people are here now. They do not see your token, your per-person message count, or whether a named codename has sent nothing.</li>
-<li><b>The site owner/admin (Debola, only)</b> can open a private owner panel and see, per room: each codename, when it joined and was last seen, how many messages it sent, the messages it sent, and who joined but sent nothing. This is for safety.</li>
+<li><b>Other people in the room</b> see your codename, your messages, the notes in the Notes tab, a short “joined” line with your codename when you first enter, and roughly how many people are here now. They do not see your token, your per-person message count, or whether a named codename has sent nothing.</li>
+<li><b>The site owner/admin (Debola, only)</b> can open a private owner panel and see, per room: each codename, when it joined and was last seen, how many messages it sent, the messages it sent, the notes that codename has left (while they still exist) and how many notes it left, and who joined but sent nothing. This is for safety.</li>
 <li>The owner panel <b>does not</b> show real names, email addresses, phone numbers or photos, because the site never collects them. It also does not track your IP address or device fingerprint for this panel.</li>
 </ul>
 
 <h2>Important honesty</h2>
 <p>Your codename is hidden from the other chatters. It is <b>not</b> hidden from the site owner/admin, who can link each message to its codename as described above. So this is not “100% anonymous to everyone”, and nobody should promise that.</p>
+<p><b>Clear screen</b> only clears the chat messages on your own screen. It does not delete anything from the room: notes stay, other people still see the messages, and they come back if you rejoin. Use Undo straight after clearing if you cleared by mistake.</p>
 <p>Keeping your codename only works in the same browser on the same phone/computer. A different phone or browser cannot prove it is you, so it gets a new codename. Clearing your browser data also forgets your saved name for a room.</p>
 
 <h2>How long things are kept</h2>
-<p>Rooms end <b>24 hours</b> after they are created. After that, the room code no longer works and the room’s codenames, tokens, join/last-seen times and messages are deleted. Deletion happens when the site’s cleanup runs after expiry (room creation, joining, opening a room, or the owner panel all trigger it), so expired rooms cannot be entered or read even before that cleanup moment.</p>
-<p>There is no in-site button to delete a single message or to delete one codename early. If you share something you should not have, it stays until the room ends (within 24 hours).</p>
+<p>Rooms end <b>24 hours</b> after they are created. After that, the room code no longer works and the room’s codenames, tokens, join/last-seen times, messages and notes are deleted. Deletion happens when the site’s cleanup runs after expiry (room creation, joining, opening a room, or the owner panel all trigger it), so expired rooms cannot be entered or read even before that cleanup moment.</p>
+<p>There is no in-site button to delete a single chat message or to delete one codename early. If you share something you should not have in a chat message, it stays until the room ends (within 24 hours). Notes are different: you can edit or delete your own note at any time while the room is alive.</p>
 
 <h2>Cookies, analytics and the hosting services</h2>
 <p>This site’s own code <b>sets no cookies</b> and uses <b>no analytics or ad tracking</b>. It does save the private room token and your codename in your browser’s local storage — that is storage on your device, not a cookie.</p>
@@ -69,6 +71,7 @@ code{background:rgba(0,0,0,.35);border-radius:8px;padding:1px 6px;color:var(--tx
 <ul>
 <li>Keep your own personal details out of the chat.</li>
 <li>Do not post other people’s private details (real names, phone numbers, addresses, photos or accounts).</li>
+<li>The same rules apply to notes. Anyone with the room code can read notes, so keep personal details out of them too.</li>
 <li>Do not use rooms for illegal content, threats, harassment, spam, or trying to guess other people’s room codes. Guessing is limited by the site.</li>
 <li>Anyone with the room link or code can join. Share codes only with people you mean to invite.</li>
 <li>Messages are plain text. Links or code pasted into a room are shown as text, not run.</li>
