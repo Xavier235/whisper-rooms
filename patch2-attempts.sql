@@ -56,3 +56,5 @@ begin
     ) t), '[]'::jsonb));
 end;
 $$;
+
+alter function public.admin_overview(text) set search_path = public, extensions;
