@@ -92,6 +92,7 @@ function load(){
   var err = $("err"); err.classList.remove("show"); err.textContent = "";
   var btn = $("openBtn"); btn.disabled = true; btn.textContent = "Checking…";
   return rpc("admin_overview", { p_secret:secretInMemory }).then(function(res){
+    if(res && res.error){ throw new Error(res.error); }
     $("loginForm").hidden = true;
     $("panel").hidden = false;
     $("updated").textContent = "Updated " + new Date().toLocaleTimeString([], {hour:"numeric", minute:"2-digit"});

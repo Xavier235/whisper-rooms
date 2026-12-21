@@ -355,6 +355,7 @@ function joinByCode(code){
   if(!code) return Promise.reject(new Error("Type a room code first."));
   var session = getRoomSession(code);
   return rpc("join_room", { p_room:code, p_session:session }).then(function(res){
+    if(res && res.error){ throw new Error(res.error); }
     enterChat(code, res);
     return res;
   });
