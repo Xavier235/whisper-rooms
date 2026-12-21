@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Whisper Rooms — anonymous chat by room code</title>
+<meta name="description" content="No account. No real name. Create a room, share the code, chat by codename only.">
+<meta name="theme-color" content="#12101f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='10' width='56' height='38' rx='14' fill='%23ffb224'/%3E%3Cpath d='M18 48l-2 10 14-10z' fill='%23ffb224'/%3E%3Ccircle cx='22' cy='29' r='4' fill='%2312101f'/%3E%3Ccircle cx='32' cy='29' r='4' fill='%2312101f'/%3E%3Ccircle cx='42' cy='29' r='4' fill='%2312101f'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#12101f; --bg2:#1c1933; --card:rgba(255,255,255,.07); --card2:rgba(255,255,255,.11);
+  --line:rgba(255,255,255,.14); --txt:#f5f3ff; --muted:#b9b3d9; --accent:#ffb224; --accent-ink:#241703;
+  --mine:#ffb224; --mine-ink:#241703; --other:#2a2650; --ok:#57e6a9; --bad:#ff8a8a;
+  --spring:cubic-bezier(.34,1.45,.64,1); --ease:cubic-bezier(.22,.9,.3,1);
+  --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px);
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  margin:0; color:var(--txt); font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  background:radial-gradient(1200px 800px at 80% -10%, #37306e 0%, var(--bg2) 45%, var(--bg) 100%);
+  overscroll-behavior:none; overflow-x:hidden;
+}
+.aurora{position:fixed; inset:0; overflow:hidden; pointer-events:none; z-index:0}
+.blob{position:absolute; border-radius:50%; filter:blur(50px); opacity:.5; will-change:transform}
+.b1{width:340px;height:340px; background:#6d4aff; top:-110px; left:-90px; animation:drift1 16s ease-in-out infinite alternate}
+.b2{width:280px;height:280px; background:#ff8a3d; bottom:-90px; right:-70px; opacity:.32; animation:drift2 20s ease-in-out infinite alternate}
+.b3{width:200px;height:200px; background:#22c7b7; top:38%; left:62%; opacity:.25; animation:drift1 24s ease-in-out infinite alternate-reverse}
+@keyframes drift1{from{transform:translate(0,0) scale(1)}to{transform:translate(56px,34px) scale(1.12)}}
+@keyframes drift2{from{transform:translate(0,0) scale(1.08)}to{transform:translate(-48px,-40px) scale(.94)}}
+.wrap{position:relative; z-index:1; max-width:640px; margin:0 auto; padding:calc(18px + var(--safe-t)) 16px calc(20px + var(--safe-b)); min-height:100dvh; display:flex; flex-direction:column}
+header.brand{display:flex; align-items:center; gap:12px; margin:6px 2px 14px}
+.logo{width:52px;height:52px; flex:0 0 auto; animation:bob 4.5s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-5px) rotate(2deg)}}
+.brand h1{font-size:26px; margin:0; letter-spacing:-.02em; line-height:1.05}
+.brand p{margin:3px 0 0; color:var(--muted); font-size:14px}
+.card{background:var(--card); border:1px solid var(--line); border-radius:24px; padding:18px; backdrop-filter:blur(10px); box-shadow:0 18px 40px rgba(0,0,0,.28)}
+.pop-in{animation:pop .55s var(--spring) both}
+@keyframes pop{from{opacity:0; transform:translateY(16px) scale(.97)}to{opacity:1; transform:none}}
+.hero-talk{display:flex; gap:8px; margin:2px 0 16px}
+.mini-bubble{background:var(--other); border:1px solid var(--line); color:var(--muted); font-size:13px; padding:8px 12px; border-radius:16px 16px 16px 4px; animation:bob 5s ease-in-out infinite}
+.mini-bubble:nth-child(2){animation-delay:.7s; margin-top:10px}
+.mini-bubble:nth-child(3){animation-delay:1.4s}
+.btn{
+  appearance:none; border:0; cursor:pointer; font:inherit; font-weight:700; border-radius:18px;
+  padding:15px 18px; width:100%; transition:transform .28s var(--spring), filter .2s var(--ease), box-shadow .2s;
+  touch-action:manipulation; min-height:52px;
+}
+.btn:active{transform:scale(.965)}
+.btn:focus-visible{outline:3px solid var(--ok); outline-offset:2px}
+.btn-accent{background:linear-gradient(180deg,#ffc44d,var(--accent)); color:var(--accent-ink); box-shadow:0 10px 24px rgba(255,178,36,.35)}
+.btn-accent:hover{filter:brightness(1.05); transform:translateY(-1px)}
+.btn-ghost{background:var(--card2); color:var(--txt); border:1px solid var(--line)}
+.btn-ghost:hover{transform:translateY(-1px)}
+.btn-small{width:auto; padding:9px 14px; min-height:42px; font-size:14px; border-radius:13px}
+.or{display:flex; align-items:center; gap:12px; color:var(--muted); font-size:13px; margin:16px 2px}
+.or::before,.or::after{content:""; height:1px; background:var(--line); flex:1}
+label.flabel{display:block; font-size:13px; color:var(--muted); margin:0 0 7px 2px; font-weight:600}
+input[type=text], textarea{
+  width:100%; font:inherit; color:var(--txt); background:rgba(0,0,0,.28); border:1px solid var(--line);
+  border-radius:16px; padding:14px 15px; outline:none; transition:border-color .18s, box-shadow .18s;
+}
+input[type=text]:focus, textarea:focus{border-color:var(--accent); box-shadow:0 0 0 3px rgba(255,178,36,.22)}
+input[type=text]::placeholder, textarea::placeholder{color:#8f89b5}
+.help{color:var(--muted); font-size:13.5px; line-height:1.55; margin:14px 2px 0}
+.help li{margin:5px 0}
+.help ul{margin:6px 0 0; padding-left:18px}
+.notice{background:rgba(255,178,36,.1); border:1px solid rgba(255,178,36,.35); border-radius:16px; padding:12px 14px; font-size:13.5px; line-height:1.5; margin-top:14px}
+.notice b{color:var(--accent)}
+.err{display:none; background:rgba(255,90,90,.13); border:1px solid rgba(255,138,138,.4); color:#ffd7d7; border-radius:14px; padding:11px 13px; font-size:14px; margin-top:12px}
+.err.show{display:block; animation:shake .45s var(--ease)}
+@keyframes shake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(3px)}30%,50%,70%{transform:translateX(-5px)}40%,60%{transform:translateX(5px)}}
+footer.foot{margin-top:auto; padding-top:18px; text-align:center; color:#8f89b5; font-size:12.5px; line-height:1.5}
+[hidden]{display:none !important}
+/* chat */
+.chat-shell{display:flex; flex-direction:column; min-height:100dvh}
+.chat-head{
+  position:sticky; top:0; z-index:5; padding:calc(10px + var(--safe-t)) 14px 10px;
+  background:rgba(18,16,31,.82); backdrop-filter:blur(12px); border-bottom:1px solid var(--line);
+}
+.chat-head-row{display:flex; align-items:center; gap:10px; max-width:640px; margin:0 auto}
+.icon-btn{
+  appearance:none; border:1px solid var(--line); background:var(--card2); color:var(--txt); cursor:pointer;
+  width:44px; height:44px; border-radius:14px; display:grid; place-items:center; flex:0 0 auto;
+  transition:transform .28s var(--spring); touch-action:manipulation;
+}
+.icon-btn:active{transform:scale(.92)}
+.chip{display:inline-flex; align-items:center; gap:7px; background:rgba(0,0,0,.3); border:1px solid var(--line); border-radius:999px; padding:7px 12px; font-size:13px; color:var(--muted); max-width:100%}
+.chip b{color:var(--txt); font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.dot-live{width:8px;height:8px;border-radius:50%;background:var(--ok); box-shadow:0 0 0 0 rgba(87,230,169,.6); animation:pulse 2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(87,230,169,.55)}70%{box-shadow:0 0 0 7px rgba(87,230,169,0)}100%{box-shadow:0 0 0 0 rgba(87,230,169,0)}}
+.roomline{display:flex; flex-wrap:wrap; gap:8px; align-items:center; max-width:640px; margin:10px auto 0}
+.msgs{flex:1; width:100%; max-width:640px; margin:0 auto; padding:16px 14px 12px; display:flex; flex-direction:column; gap:9px; overflow-y:auto; overscroll-behavior:contain}
+.msg{max-width:82%; padding:11px 14px; border-radius:20px; line-height:1.45; font-size:15.5px; overflow-wrap:anywhere; white-space:pre-wrap; box-shadow:0 6px 16px rgba(0,0,0,.22)}
+.msg .who{display:block; font-size:12px; font-weight:700; margin-bottom:3px; opacity:.85}
+.msg .when{display:block; font-size:11px; opacity:.6; margin-top:4px; text-align:right}
+.msg.other{align-self:flex-start; background:var(--other); border:1px solid var(--line); border-bottom-left-radius:6px}
+.msg.mine{align-self:flex-end; background:linear-gradient(180deg,#ffc44d,var(--accent)); color:var(--mine-ink); border-bottom-right-radius:6px}
+.msg.new-in{animation:msgin .5s var(--spring) both}
+@keyframes msgin{from{opacity:0; transform:translateY(14px) scale(.86)}to{opacity:1; transform:none}}
+.sys{align-self:center; background:rgba(255,255,255,.06); border:1px dashed var(--line); color:var(--muted); font-size:13px; padding:8px 13px; border-radius:999px; text-align:center; max-width:92%}
+.sk{width:55%; height:52px; border-radius:20px; background:linear-gradient(100deg,rgba(255,255,255,.05) 40%,rgba(255,255,255,.13) 50%,rgba(255,255,255,.05) 60%); background-size:200% 100%; animation:shimmer 1.3s infinite}
+.sk.me{align-self:flex-end; width:42%}
+@keyframes shimmer{from{background-position:180% 0}to{background-position:-20% 0}}
+.composer{
+  position:sticky; bottom:0; z-index:5; background:rgba(18,16,31,.88); backdrop-filter:blur(12px);
+  border-top:1px solid var(--line); padding:10px 12px calc(10px + var(--safe-b));
+}
+.composer-in{max-width:640px; margin:0 auto; display:flex; gap:9px; align-items:flex-end}
+#msgInput{flex:1; resize:none; max-height:120px; min-height:50px; border-radius:22px; padding:13px 16px; line-height:1.4}
+#sendBtn{width:52px; height:52px; flex:0 0 auto; border-radius:50%; display:grid; place-items:center; padding:0}
+#sendBtn:disabled{opacity:.45; filter:grayscale(.4)}
+.count{max-width:640px; margin:5px auto 0; text-align:right; color:#8f89b5; font-size:12px}
+.toast{
+  position:fixed; left:50%; transform:translate(-50%,16px); bottom:calc(104px + var(--safe-b)); z-index:20;
+  background:#221f3d; border:1px solid var(--line); color:var(--txt); border-radius:999px; padding:11px 17px;
+  font-size:14px; font-weight:600; opacity:0; pointer-events:none; transition:opacity .25s var(--ease), transform .35s var(--spring);
+  max-width:calc(100vw - 32px); text-align:center; box-shadow:0 14px 34px rgba(0,0,0,.4);
+}
+.toast.show{opacity:1; transform:translate(-50%,0)}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important}
+  .blob,.logo,.mini-bubble,.dot-live,.sk{animation:none !important}
+}
+</style>
+</head>
+<body>
+<div class="aurora" aria-hidden="true"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+
+<!-- HOME -->
+<div class="wrap" id="homeView">
+  <header class="brand">
+    <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="10" width="56" height="38" rx="14" fill="#ffb224"/><path d="M18 48l-2 10 14-10z" fill="#ffb224"/><circle cx="22" cy="29" r="4" fill="#12101f"/><circle cx="32" cy="29" r="4" fill="#12101f"/><circle cx="42" cy="29" r="4" fill="#12101f"/></svg>
+    <div><h1>Whisper Rooms</h1><p>No account. No real name.</p></div>
+  </header>
+
+  <div class="hero-talk" aria-hidden="true">
+    <div class="mini-bubble">who is this?</div>
+    <div class="mini-bubble">just a codename</div>
+    <div class="mini-bubble">nice</div>
+  </div>
+
+  <main class="card pop-in">
+    <button class="btn btn-accent" id="createBtn" type="button">Create a room for me</button>
+    <div class="or">or join one</div>
+    <form id="joinForm">
+      <label class="flabel" for="roomInput">Room code</label>
+      <input type="text" id="roomInput" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="e.g. harbor-comet-630771" maxlength="60" required>
+      <div style="height:10px"></div>
+      <button class="btn btn-ghost" type="submit" id="joinBtn">Join room</button>
+    </form>
+    <div class="err" id="homeErr" role="alert"></div>
+    <div class="notice" id="linkNotice" hidden></div>
+  </main>
+
+  <section class="card help pop-in" style="margin-top:14px; animation-delay:.08s" aria-label="How it works">
+    <b style="color:var(--txt)">How it works</b>
+    <ul>
+      <li>Create a room, send the link or code to the other person.</li>
+      <li>Everyone gets a random codename. No real names, photos or accounts.</li>
+      <li>Your codename is saved in this browser for this room. Leave and come back later on this same phone/browser and you get the same name back. A different phone/browser gets a new name.</li>
+      <li>Rooms end after 24 hours.</li>
+    </ul>
+    <div class="notice" style="margin-top:12px">Your random name stays hidden from <b>other people here</b>. The site owner/admin can see which random name sent each message, for safety. Do not type your real name, phone number or secrets if you want to stay hidden.</div>
+  </section>
+
+  <footer class="foot">Messages go to the people in your room only.<br>Anyone with the room link can join — share it carefully.</footer>
+</div>
+
+<!-- CHAT -->
+<div class="chat-shell" id="chatView" hidden>
+  <div class="chat-head">
+    <div class="chat-head-row">
+      <button class="icon-btn" id="backBtn" type="button" aria-label="Leave room">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <span class="chip"><span class="dot-live" aria-hidden="true"></span><b id="myNameChip">…</b></span>
+      <span class="chip" id="peopleChip">1 here now</span>
+      <span style="flex:1"></span>
+      <button class="btn btn-ghost btn-small" id="copyLinkBtn" type="button">Copy link</button>
+    </div>
+    <div class="roomline">
+      <span class="chip">Room <b id="roomChip">…</b></span>
+      <span class="chip" id="endsChip">ends in …</span>
+      <button class="btn btn-ghost btn-small" id="shareBtn" type="button">Share</button>
+    </div>
+  </div>
+
+  <div class="msgs" id="msgs" role="log" aria-label="Messages">
+    <div class="sk" id="sk1"></div><div class="sk me" id="sk2"></div><div class="sk" id="sk3"></div>
+  </div>
+
+  <div class="composer">
+    <form class="composer-in" id="sendForm">
+      <label class="flabel" for="msgInput" style="position:absolute; left:-9999px">Your message</label>
+      <textarea id="msgInput" rows="1" maxlength="1000" placeholder="Type a message…" autocomplete="off"></textarea>
+      <button class="btn btn-accent" id="sendBtn" type="submit" aria-label="Send message">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 11.5L21 3l-6.5 18-3.8-7.2L3 11.5z" fill="currentColor"/><path d="M10.7 13.8L21 3" stroke="rgba(0,0,0,.25)" stroke-width="1.6"/></svg>
+      </button>
+    </form>
+    <div class="count"><span id="charCount">0</span>/1000</div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+var SUPABASE_URL = "https://qrnwmpihmsrshuppgcig.supabase.co";
+var ANON_KEY = "sb_publishable_BV4XAo5CqC-yvC1ZK3-1gw_CFt_LOu_";
+var $ = function(id){ return document.getElementById(id); };
+
+function rpc(name, payload){
+  return fetch(SUPABASE_URL + "/rest/v1/rpc/" + name, {
+    method:"POST",
+    headers:{ "apikey":ANON_KEY, "Authorization":"Bearer " + ANON_KEY, "Content-Type":"application/json" },
+    body: JSON.stringify(payload)
+  }).then(function(r){
+    return r.text().then(function(t){
+      var data = null;
+      try{ data = t ? JSON.parse(t) : null; }catch(e){ data = null; }
+      if(!r.ok){
+        var msg = (data && data.message) ? data.message : ("Something went wrong (" + r.status + "). Try again.");
+        throw new Error(msg);
+      }
+      return data;
+    });
+  });
+}
+function newToken(){
+  if(window.crypto && crypto.randomUUID){ return crypto.randomUUID(); }
+  var a = new Uint8Array(16); (window.crypto||{}).getRandomValues ? crypto.getRandomValues(a) : null;
+  var s = ""; for(var i=0;i<a.length;i++){ s += ("0"+a[i].toString(16)).slice(-2); }
+  return "sess-" + s;
+}
+function roomKeys(code){ return { session:"whisper.session."+code, person:"whisper.person."+code }; }
+function getRoomSession(code){
+  var k = roomKeys(code).session, v = null;
+  try{ v = localStorage.getItem(k); }catch(e){}
+  if(!v){ v = newToken(); try{ localStorage.setItem(k, v); }catch(e){} }
+  return v;
+}
+function saveRoom(code, res){
+  try{ localStorage.setItem(roomKeys(code).person, JSON.stringify({ person_id:res.person_id, codename:res.codename, expires_at:res.expires_at })); }catch(e){}
+}
+function loadRoom(code){
+  try{ var v = localStorage.getItem(roomKeys(code).person); return v ? JSON.parse(v) : null; }catch(e){ return null; }
+}
+function clearRoomSaved(code){
+  try{ localStorage.removeItem(roomKeys(code).person); localStorage.removeItem(roomKeys(code).session); }catch(e){}
+}
+function fmtTime(iso){
+  try{ return new Date(iso).toLocaleTimeString([], {hour:"numeric", minute:"2-digit"}); }catch(e){ return ""; }
+}
+function endsText(exp){
+  var ms = new Date(exp).getTime() - Date.now();
+  if(!(ms > 0)) return "room ended";
+  var h = Math.floor(ms/3600000), m = Math.floor((ms%3600000)/60000);
+  return h > 0 ? ("ends in " + h + "h " + m + "m") : ("ends in " + m + "m");
+}
+var toastTimer = null;
+function toast(text){
+  var el = $("toast"); el.textContent = text; el.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(function(){ el.classList.remove("show"); }, 2600);
+}
+function showErr(el, text){ el.textContent = text; el.classList.add("show"); }
+function hideErr(el){ el.classList.remove("show"); el.textContent = ""; }
+
+var state = { code:null, session:null, personId:null, codename:null, lastId:0, poll:null, busy:false, seenSys:false };
+
+function renderMessage(m, animate){
+  var mine = (m.person_id === state.personId);
+  var d = document.createElement("div");
+  d.className = "msg " + (mine ? "mine" : "other") + (animate ? " new-in" : "");
+  d.dataset.id = m.id;
+  if(!mine){
+    var who = document.createElement("span"); who.className = "who"; who.textContent = m.codename; d.appendChild(who);
+  }
+  d.appendChild(document.createTextNode(m.body));
+  var when = document.createElement("span"); when.className = "when"; when.textContent = fmtTime(m.created_at); d.appendChild(when);
+  return d;
+}
+function appendMessages(list, animate){
+  var box = $("msgs");
+  list.forEach(function(m){
+    if(box.querySelector('[data-id="'+m.id+'"]')) return;
+    box.appendChild(renderMessage(m, animate));
+    if(m.id > state.lastId) state.lastId = m.id;
+  });
+  var hint = $("emptyHint");
+  if(hint && box.querySelector(".msg")){ hint.remove(); }
+  box.scrollTop = box.scrollHeight;
+}
+function pollOnce(){
+  if(!state.code || state.busy) return Promise.resolve();
+  return rpc("history", { p_room:state.code, p_session:state.session, p_person:state.personId, p_after:state.lastId })
+    .then(function(res){
+      $("peopleChip").textContent = (res.people_here === 1 ? "1 here now" : res.people_here + " here now");
+      if(res.messages && res.messages.length) appendMessages(res.messages, res.messages.length <= 3);
+      return res;
+    })
+    .catch(function(e){
+      if(/expired|not found|not in this room/i.test(e.message || "")){
+        stopPoll();
+        var box = $("msgs");
+        if(!$("endedSys")){ var s = document.createElement("div"); s.className = "sys"; s.id = "endedSys"; s.textContent = "This room has ended, or you are no longer in it."; box.appendChild(s); }
+      }
+      return null;
+    });
+}
+function startPoll(){
+  stopPoll();
+  state.poll = setInterval(pollOnce, 2500);
+}
+function stopPoll(){ if(state.poll){ clearInterval(state.poll); state.poll = null; } }
+
+function enterChat(code, res){
+  state.code = code; state.session = getRoomSession(code);
+  state.personId = res.person_id; state.codename = res.codename; state.lastId = 0;
+  saveRoom(code, res);
+  if(location.hash !== "#r=" + code){ history.replaceState(null, "", "#r=" + code); }
+  $("homeView").hidden = true; $("chatView").hidden = false;
+  $("myNameChip").textContent = res.codename;
+  $("roomChip").textContent = code;
+  $("endsChip").textContent = endsText(res.expires_at);
+  var box = $("msgs");
+  box.innerHTML = "";
+  ["","me",""].forEach(function(c){ var s = document.createElement("div"); s.className = "sk " + c; box.appendChild(s); });
+  document.title = "Whisper Rooms — " + code;
+  pollOnce().then(function(){
+    box.querySelectorAll(".sk").forEach(function(s){ s.remove(); });
+    if(!box.querySelector(".msg")){
+      var hint = document.createElement("div"); hint.className = "sys"; hint.id = "emptyHint";
+      hint.textContent = "No messages yet. Say hi — your first message shows your codename to the room.";
+      box.appendChild(hint);
+    }
+    startPoll();
+  });
+}
+function leaveChat(){
+  stopPoll();
+  state.code = null;
+  history.replaceState(null, "", location.pathname + location.search);
+  document.title = "Whisper Rooms — anonymous chat by room code";
+  $("chatView").hidden = true; $("homeView").hidden = false;
+  $("msgInput").value = ""; updateCount();
+}
+
+function joinByCode(code){
+  code = ("" + code).trim().toLowerCase();
+  if(!code) return Promise.reject(new Error("Type a room code first."));
+  var session = getRoomSession(code);
+  return rpc("join_room", { p_room:code, p_session:session }).then(function(res){
+    enterChat(code, res);
+    return res;
+  });
+}
+
+$("createBtn").addEventListener("click", function(){
+  hideErr($("homeErr"));
+  var btn = $("createBtn"); btn.disabled = true; btn.textContent = "Creating…";
+  var session = newToken();
+  rpc("create_room", { p_session:session }).then(function(res){
+    /* store this exact token for the new room so the creator keeps the same name on return */
+    try{ localStorage.setItem(roomKeys(res.room_code).session, session); }catch(e){}
+    enterChat(res.room_code, res);
+    $("linkNotice").hidden = false;
+    $("linkNotice").innerHTML = "";
+    $("linkNotice").appendChild(document.createTextNode("Room created. Share this page link after copying it from inside the room — anyone with the link joins with their own codename."));
+    toast("Room created — you are " + res.codename);
+  }).catch(function(e){ showErr($("homeErr"), e.message); })
+  .finally(function(){ btn.disabled = false; btn.textContent = "Create a room for me"; });
+});
+
+$("joinForm").addEventListener("submit", function(ev){
+  ev.preventDefault(); hideErr($("homeErr"));
+  var code = $("roomInput").value;
+  var btn = $("joinBtn"); btn.disabled = true; btn.textContent = "Joining…";
+  joinByCode(code).catch(function(e){ showErr($("homeErr"), e.message); })
+  .finally(function(){ btn.disabled = false; btn.textContent = "Join room"; });
+});
+
+$("backBtn").addEventListener("click", leaveChat);
+
+function roomLink(){ return location.origin + location.pathname + "#r=" + state.code; }
+$("copyLinkBtn").addEventListener("click", function(){
+  var link = roomLink();
+  function done(){ toast("Link copied"); }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(link).then(done, function(){ fallbackCopy(link); done(); });
+  } else { fallbackCopy(link); done(); }
+});
+function fallbackCopy(text){
+  var ta = document.createElement("textarea"); ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand("copy"); }catch(e){}
+  ta.remove();
+}
+$("shareBtn").addEventListener("click", function(){
+  var link = roomLink();
+  if(navigator.share){
+    navigator.share({ title:"Whisper Room", text:"Join my anonymous room", url:link }).catch(function(){});
+  } else {
+    $("copyLinkBtn").click();
+  }
+});
+
+var msgInput = $("msgInput");
+function updateCount(){ $("charCount").textContent = msgInput.value.length; }
+msgInput.addEventListener("input", function(){
+  updateCount();
+  msgInput.style.height = "auto";
+  msgInput.style.height = Math.min(120, msgInput.scrollHeight) + "px";
+});
+msgInput.addEventListener("keydown", function(ev){
+  if(ev.key === "Enter" && !ev.shiftKey){ ev.preventDefault(); $("sendForm").requestSubmit ? $("sendForm").requestSubmit() : sendCurrent(); }
+});
+$("sendForm").addEventListener("submit", function(ev){ ev.preventDefault(); sendCurrent(); });
+function sendCurrent(){
+  var text = msgInput.value.trim();
+  if(!text || !state.code) return;
+  var btn = $("sendBtn"); btn.disabled = true;
+  rpc("send_msg", { p_room:state.code, p_session:state.session, p_person:state.personId, p_body:text })
+  .then(function(m){
+    appendMessages([m], true);
+    msgInput.value = ""; updateCount(); msgInput.style.height = "auto";
+    msgInput.focus();
+  }).catch(function(e){ toast(e.message); })
+  .finally(function(){ btn.disabled = false; });
+}
+document.addEventListener("visibilitychange", function(){
+  if(!document.hidden && state.code){ pollOnce(); }
+});
+window.addEventListener("hashchange", function(){
+  var m = location.hash.match(/^#r=(.+)$/);
+  if(m && state.code !== decodeURIComponent(m[1])){ joinByCode(decodeURIComponent(m[1])).catch(function(){ /* home will show on manual join */ }); }
+});
+
+/* retained name: if this browser already has a name for the linked room, rejoin returns that exact codename */
+(function boot(){
+  var m = location.hash.match(/^#r=(.+)$/);
+  if(m){
+    var code = decodeURIComponent(m[1]).trim().toLowerCase();
+    var saved = loadRoom(code);
+    if(saved && saved.codename){
+      var n = $("linkNotice"); n.hidden = false;
+      n.textContent = "Welcome back — rejoining as " + saved.codename + " on this browser.";
+    }
+    joinByCode(code).catch(function(e){
+      var n2 = $("linkNotice"); n2.hidden = false;
+      n2.textContent = "That room link did not open (" + e.message + "). You can type a code above.";
+    });
+  }
+})();
+</script>
+</body>
+</html>

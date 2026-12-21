@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Owner panel — Whisper Rooms</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#12101f">
+<style>
+:root{--bg:#12101f;--card:rgba(255,255,255,.07);--line:rgba(255,255,255,.14);--txt:#f5f3ff;--muted:#b9b3d9;--accent:#ffb224;--ok:#57e6a9;--bad:#ff8a8a;--spring:cubic-bezier(.34,1.45,.64,1)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(1000px 700px at 80% -10%,#37306e,var(--bg));min-height:100dvh}
+.wrap{max-width:760px;margin:0 auto;padding:22px 16px 40px}
+h1{font-size:24px;margin:0 0 6px}
+p.sub{color:var(--muted);margin:0 0 16px;line-height:1.5;font-size:14.5px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin:14px 0}
+label{display:block;font-size:13px;color:var(--muted);font-weight:600;margin-bottom:7px}
+input[type=password]{width:100%;font:inherit;color:var(--txt);background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:14px;padding:14px 15px;outline:none}
+input[type=password]:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(255,178,36,.2)}
+.btn{appearance:none;border:0;cursor:pointer;font:inherit;font-weight:700;border-radius:15px;padding:13px 18px;min-height:50px;background:linear-gradient(180deg,#ffc44d,var(--accent));color:#241703;transition:transform .28s var(--spring);touch-action:manipulation}
+.btn:active{transform:scale(.96)}
+.btn.ghost{background:rgba(255,255,255,.1);color:var(--txt);border:1px solid var(--line)}
+.btn.small{min-height:42px;padding:9px 14px;border-radius:12px;font-size:14px}
+.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.err{display:none;background:rgba(255,90,90,.13);border:1px solid rgba(255,138,138,.4);border-radius:13px;padding:11px 13px;margin-top:12px;font-size:14px}
+.err.show{display:block}
+.room h2{margin:0 0 4px;font-size:18px;overflow-wrap:anywhere}
+.meta{color:var(--muted);font-size:13px;line-height:1.5}
+.person{border-top:1px solid var(--line);padding:13px 0 4px;margin-top:12px}
+.person:first-of-type{border-top:0}
+.pname{font-weight:800;font-size:16px}
+.badge{display:inline-block;font-size:11.5px;font-weight:700;border-radius:999px;padding:3px 9px;margin-left:7px;vertical-align:2px}
+.badge.here{background:rgba(87,230,169,.16);color:var(--ok);border:1px solid rgba(87,230,169,.4)}
+.badge.away{background:rgba(255,255,255,.08);color:var(--muted);border:1px solid var(--line)}
+.badge.silent{background:rgba(255,178,36,.14);color:var(--accent);border:1px solid rgba(255,178,36,.45)}
+.kv{color:var(--muted);font-size:13px;line-height:1.6;margin-top:4px}
+.kv b{color:var(--txt)}
+.msgs{margin-top:8px;display:flex;flex-direction:column;gap:7px}
+.m{background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:13px;padding:9px 12px;font-size:14.5px;line-height:1.45;overflow-wrap:anywhere;white-space:pre-wrap}
+.m time{display:block;color:var(--muted);font-size:11.5px;margin-top:4px}
+.empty{color:var(--muted);font-size:14px}
+@media (prefers-reduced-motion: reduce){*{transition-duration:.01ms !important;animation-duration:.01ms !important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Owner panel</h1>
+  <p class="sub">Only the site owner can open this. It shows codenames only — never real names, phone numbers or photos. Rooms last 24 hours; older rooms are removed.</p>
+
+  <form class="card" id="loginForm">
+    <label for="secret">Owner secret</label>
+    <input type="password" id="secret" autocomplete="current-password" placeholder="Type your owner secret" required>
+    <div class="row" style="margin-top:12px">
+      <button class="btn" type="submit" id="openBtn">Open panel</button>
+    </div>
+    <div class="err" id="err" role="alert"></div>
+    <p class="sub" style="margin:12px 0 0">Wrong tries are limited. The secret is checked in the database — it is not stored in this page. It stays only in this tab's memory while the panel is open.</p>
+  </form>
+
+  <div id="panel" hidden>
+    <div class="row" style="margin:16px 0 4px">
+      <button class="btn ghost small" id="refreshBtn" type="button">Refresh</button>
+      <button class="btn ghost small" id="logoutBtn" type="button">Close panel</button>
+      <span class="meta" id="updated"></span>
+    </div>
+    <div id="rooms"></div>
+  </div>
+</div>
+<script>
+"use strict";
+var SUPABASE_URL = "https://qrnwmpihmsrshuppgcig.supabase.co";
+var ANON_KEY = "sb_publishable_BV4XAo5CqC-yvC1ZK3-1gw_CFt_LOu_";
+var $ = function(id){ return document.getElementById(id); };
+var secretInMemory = null;
+function rpc(name, payload){
+  return fetch(SUPABASE_URL + "/rest/v1/rpc/" + name, {
+    method:"POST",
+    headers:{ "apikey":ANON_KEY, "Authorization":"Bearer " + ANON_KEY, "Content-Type":"application/json" },
+    body: JSON.stringify(payload)
+  }).then(function(r){
+    return r.text().then(function(t){
+      var data = null; try{ data = t ? JSON.parse(t) : null; }catch(e){}
+      if(!r.ok){ throw new Error((data && data.message) ? data.message : ("Something went wrong (" + r.status + ").")); }
+      return data;
+    });
+  });
+}
+function fmt(iso){
+  try{ return new Date(iso).toLocaleString([], {day:"numeric", month:"short", hour:"numeric", minute:"2-digit"}); }catch(e){ return iso || ""; }
+}
+function load(){
+  var err = $("err"); err.classList.remove("show"); err.textContent = "";
+  var btn = $("openBtn"); btn.disabled = true; btn.textContent = "Checking…";
+  return rpc("admin_overview", { p_secret:secretInMemory }).then(function(res){
+    $("loginForm").hidden = true;
+    $("panel").hidden = false;
+    $("updated").textContent = "Updated " + new Date().toLocaleTimeString([], {hour:"numeric", minute:"2-digit"});
+    render(res);
+  }).catch(function(e){
+    err.textContent = e.message === "Wrong secret" ? "Wrong secret. Check it and try again." : e.message;
+    err.classList.add("show");
+    secretInMemory = null;
+  }).finally(function(){ btn.disabled = false; btn.textContent = "Open panel"; });
+}
+function render(res){
+  var box = $("rooms"); box.innerHTML = "";
+  var rooms = (res && res.rooms) || [];
+  if(!rooms.length){
+    var d = document.createElement("div"); d.className = "card empty"; d.textContent = "No live rooms right now."; box.appendChild(d); return;
+  }
+  var now = Date.now();
+  rooms.forEach(function(r){
+    var card = document.createElement("section"); card.className = "card room";
+    var h = document.createElement("h2"); h.textContent = r.room_code; card.appendChild(h);
+    var meta = document.createElement("div"); meta.className = "meta";
+    meta.textContent = "Created " + fmt(r.created_at) + " · Ends " + fmt(r.expires_at);
+    card.appendChild(meta);
+    var people = r.people || [];
+    if(!people.length){
+      var e = document.createElement("p"); e.className = "empty"; e.textContent = "Nobody has joined this room yet."; card.appendChild(e);
+    }
+    people.forEach(function(p){
+      var wrap = document.createElement("div"); wrap.className = "person";
+      var name = document.createElement("span"); name.className = "pname"; name.textContent = p.codename; wrap.appendChild(name);
+      var away = (now - new Date(p.last_seen_at).getTime()) > 90000;
+      var b = document.createElement("span"); b.className = "badge " + (away ? "away" : "here"); b.textContent = away ? "Away / left" : "Here now"; wrap.appendChild(b);
+      if(!p.msg_count){ var s = document.createElement("span"); s.className = "badge silent"; s.textContent = "Sent nothing"; wrap.appendChild(s); }
+      var kv = document.createElement("div"); kv.className = "kv";
+      kv.innerHTML = "";
+      var parts = [
+        ["Session", p.session_short + "…"],
+        ["Joined", fmt(p.joined_at)],
+        ["Last seen", fmt(p.last_seen_at)],
+        ["Messages sent", String(p.msg_count)]
+      ];
+      parts.forEach(function(pair, i){
+        if(i){ kv.appendChild(document.createTextNode(" · ")); }
+        var strong = document.createElement("b"); strong.textContent = pair[1];
+        kv.appendChild(document.createTextNode(pair[0] + ": ")); kv.appendChild(strong);
+      });
+      wrap.appendChild(kv);
+      var msgs = document.createElement("div"); msgs.className = "msgs";
+      (p.messages || []).forEach(function(m){
+        var md = document.createElement("div"); md.className = "m";
+        md.appendChild(document.createTextNode(m.body));
+        var t = document.createElement("time"); t.textContent = fmt(m.created_at); md.appendChild(t);
+        msgs.appendChild(md);
+      });
+      if(p.messages && p.messages.length) wrap.appendChild(msgs);
+      card.appendChild(wrap);
+    });
+    box.appendChild(card);
+  });
+}
+$("loginForm").addEventListener("submit", function(ev){
+  ev.preventDefault();
+  secretInMemory = $("secret").value;
+  $("secret").value = "";
+  load();
+});
+$("refreshBtn").addEventListener("click", function(){ if(secretInMemory) load(); });
+$("logoutBtn").addEventListener("click", function(){
+  secretInMemory = null;
+  $("panel").hidden = true; $("rooms").innerHTML = "";
+  $("loginForm").hidden = false; $("secret").value = "";
+});
+</script>
+</body>
+</html>
