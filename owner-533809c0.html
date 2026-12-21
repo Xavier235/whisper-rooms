@@ -132,8 +132,7 @@ function render(res){
         ["Session", p.session_short + "…"],
         ["Joined", fmt(p.joined_at)],
         ["Last seen", fmt(p.last_seen_at)],
-        ["Messages sent", String(p.msg_count)],
-        ["Notes left", String(p.note_count || 0)]
+        ["Messages sent", String(p.msg_count)]
       ];
       parts.forEach(function(pair, i){
         if(i){ kv.appendChild(document.createTextNode(" · ")); }
@@ -149,19 +148,6 @@ function render(res){
         msgs.appendChild(md);
       });
       if(p.messages && p.messages.length) wrap.appendChild(msgs);
-      if(p.notes && p.notes.length){
-        var nlab = document.createElement("div"); nlab.className = "kv";
-        var nb = document.createElement("b"); nb.textContent = "Notes:"; nlab.appendChild(nb);
-        wrap.appendChild(nlab);
-        var nbox = document.createElement("div"); nbox.className = "msgs";
-        p.notes.forEach(function(n){
-          var nd = document.createElement("div"); nd.className = "m";
-          nd.appendChild(document.createTextNode(n.body));
-          var nt2 = document.createElement("time"); nt2.textContent = fmt(n.created_at); nd.appendChild(nt2);
-          nbox.appendChild(nd);
-        });
-        wrap.appendChild(nbox);
-      }
       card.appendChild(wrap);
     });
     box.appendChild(card);
