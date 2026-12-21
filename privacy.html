@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Privacy and house rules — Whisper Rooms</title>
+<meta name="description" content="Plain words on what Whisper Rooms stores, who can see codenames, and how long rooms last.">
+<meta name="theme-color" content="#12101f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='10' width='56' height='38' rx='14' fill='%23ffb224'/%3E%3Cpath d='M18 48l-2 10 14-10z' fill='%23ffb224'/%3E%3Ccircle cx='22' cy='29' r='4' fill='%2312101f'/%3E%3Ccircle cx='32' cy='29' r='4' fill='%2312101f'/%3E%3Ccircle cx='42' cy='29' r='4' fill='%2312101f'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#12101f;--card:rgba(255,255,255,.07);--line:rgba(255,255,255,.14);--txt:#f5f3ff;--muted:#c6c0e8;--accent:#ffb224}
+*{box-sizing:border-box}
+body{margin:0;color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(1000px 700px at 80% -10%,#37306e,var(--bg));line-height:1.6}
+.wrap{max-width:680px;margin:0 auto;padding:22px 18px 48px}
+a{color:var(--accent);font-weight:600}
+a:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+.back{display:inline-block;padding:10px 4px;min-height:44px}
+h1{font-size:28px;line-height:1.15;margin:8px 0 4px}
+h2{font-size:19px;margin:26px 0 8px}
+p,li{color:var(--muted);font-size:15.5px}
+p b,li b{color:var(--txt)}
+.updated{color:var(--muted);font-size:13.5px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:6px 18px 14px;margin-top:16px}
+ul{padding-left:20px}
+code{background:rgba(0,0,0,.35);border-radius:8px;padding:1px 6px;color:var(--txt);font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="./">← Back to Whisper Rooms</a>
+<h1>Privacy, in plain words</h1>
+<p class="updated">Last updated: 21 December 2026</p>
+
+<div class="card">
+<h2>What this site is</h2>
+<p>Whisper Rooms is a chat that works by room code. You do not sign up. The site does not ask for your real name, email address, phone number or photo.</p>
+<p>Everyone in a room gets a random codename, like <b>Quiet Otter 42</b>. Other people in the room see only that codename and your messages.</p>
+
+<h2>What is stored to make the chat work</h2>
+<ul>
+<li><b>Room code</b> — the random code that lets people into the same room.</li>
+<li><b>Your codename</b> for that room.</li>
+<li><b>A private random token for your browser</b> — this is saved in your own browser so you keep the same codename when you return to the same room on the same phone/browser. The server also keeps a copy of that token so your messages stay attached to your codename. Other chatters cannot see this token.</li>
+<li><b>Your messages</b>, with the time sent and your codename on them.</li>
+<li><b>Join time and last-seen time</b> for your codename, and <b>how many messages each codename sent</b> (including codenames that sent nothing). The site owner/admin uses this in a private owner panel, explained below.</li>
+</ul>
+<p>If you type personal details into a chat yourself (for example a real name or phone number), that text is stored as a message until the room ends. <b>Do not type personal details if you want to stay hidden.</b></p>
+
+<h2>Who can see what</h2>
+<ul>
+<li><b>Other people in the room</b> see your codename, your messages, and roughly how many people are here now. They do not see your token, your per-person message count, or whether a named codename has sent nothing.</li>
+<li><b>The site owner/admin (Debola, only)</b> can open a private owner panel and see, per room: each codename, when it joined and was last seen, how many messages it sent, the messages it sent, and who joined but sent nothing. This is for safety.</li>
+<li>The owner panel <b>does not</b> show real names, email addresses, phone numbers or photos, because the site never collects them. It also does not track your IP address or device fingerprint for this panel.</li>
+</ul>
+
+<h2>Important honesty</h2>
+<p>Your codename is hidden from the other chatters. It is <b>not</b> hidden from the site owner/admin, who can link each message to its codename as described above. So this is not “100% anonymous to everyone”, and nobody should promise that.</p>
+<p>Keeping your codename only works in the same browser on the same phone/computer. A different phone or browser cannot prove it is you, so it gets a new codename. Clearing your browser data also forgets your saved name for a room.</p>
+
+<h2>How long things are kept</h2>
+<p>Rooms end <b>24 hours</b> after they are created. After that, the room code no longer works and the room’s codenames, tokens, join/last-seen times and messages are deleted. Deletion happens when the site’s cleanup runs after expiry (room creation, joining, opening a room, or the owner panel all trigger it), so expired rooms cannot be entered or read even before that cleanup moment.</p>
+<p>There is no in-site button to delete a single message or to delete one codename early. If you share something you should not have, it stays until the room ends (within 24 hours).</p>
+
+<h2>Cookies, analytics and the hosting services</h2>
+<p>This site’s own code <b>sets no cookies</b> and uses <b>no analytics or ad tracking</b>. It does save the private room token and your codename in your browser’s local storage — that is storage on your device, not a cookie.</p>
+<p>The pages are hosted by GitHub Pages and the database is hosted by Supabase (both free services). Like any website host, they process requests to run the service and may keep their normal server logs under their own privacy policies. This site’s owner panel does not use those logs to identify chatters.</p>
+
+<h2>House rules</h2>
+<ul>
+<li>Keep your own personal details out of the chat.</li>
+<li>Do not post other people’s private details (real names, phone numbers, addresses, photos or accounts).</li>
+<li>Do not use rooms for illegal content, threats, harassment, spam, or trying to guess other people’s room codes. Guessing is limited by the site.</li>
+<li>Anyone with the room link or code can join. Share codes only with people you mean to invite.</li>
+<li>Messages are plain text. Links or code pasted into a room are shown as text, not run.</li>
+</ul>
+
+<h2>Changes</h2>
+<p>If a real feature changes what is stored or who can see it, this page should be updated first in plain words. The date at the top shows the last update.</p>
+
+<p style="margin-top:22px"><a href="./">← Back to Whisper Rooms</a></p>
+</div>
+</div>
+</body>
+</html>
